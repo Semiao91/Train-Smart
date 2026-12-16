@@ -34,7 +34,7 @@ export function SettingsScreen({ seconds, onDuration, onReset, onBack }: Props) 
             disabled={seconds <= 15}
             onPress={() => onDuration(seconds - 15)}
           >
-            <Badge label='-15s' />
+            <Badge label="-15s" />
           </Pressable>
           <Text style={typography.label}>{seconds}s</Text>
           <Pressable
@@ -42,7 +42,7 @@ export function SettingsScreen({ seconds, onDuration, onReset, onBack }: Props) 
             accessibilityRole="button"
             onPress={() => onDuration(seconds + 15)}
           >
-            <Badge label='+15s' />
+            <Badge label="+15s" />
           </Pressable>
         </View>
       </Card>

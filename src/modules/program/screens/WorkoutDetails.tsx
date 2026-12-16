@@ -130,10 +130,10 @@ export function WorkoutDetails({
       <Text accessibilityRole="header" style={typography.title}>
         {workout}
       </Text>
-<View style={styles.badges}>
-  <Badge label={`${exercises.length} exercises`} />
-  <Badge label={`${totalSets} sets`} />
-</View>
+      <View style={styles.badges}>
+        <Badge label={`${exercises.length} exercises`} />
+        <Badge label={`${totalSets} sets`} />
+      </View>
       {active && <Text style={typography.detail}>Tap an exercise to log sets.</Text>}
       {exercises.map(({ name, sets, reps: [min, max] }, index) => {
         const logged = saved.filter((set) => set.exercise === name);
@@ -198,9 +198,9 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 48 },
   row: { flexDirection: 'row', gap: spacing.md },
   description: { flex: 1, gap: spacing.xs },
-badges: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  gap: spacing.xs,
-},
+  badges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
 });

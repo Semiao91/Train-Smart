@@ -33,10 +33,10 @@ export function WorkoutCard({ session, onSelect, entry, current }: Props) {
           <View style={styles.description}>
             <Text style={typography.label}>{workout}</Text>
             {current && !entry && <Text style={typography.brand}>Up next</Text>}
-<View style={styles.badges}>
-  <Badge label={`Day ${day}`} />
-  <Badge label={`${workouts[workout].length} exercises`} />
-</View>
+            <View style={styles.badges}>
+              <Badge label={`Day ${day}`} />
+              <Badge label={`${workouts[workout].length} exercises`} />
+            </View>
             {entry && (
               <Text style={typography.detail}>
                 {entry.finished === null
@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
   highlight: { borderColor: colors.accent },
   locked: { opacity: 0.55 },
   badges: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  gap: spacing.xs,
-},
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
 });

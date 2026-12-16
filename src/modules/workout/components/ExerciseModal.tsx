@@ -18,7 +18,14 @@ type Props = {
   timer?: ReactNode;
 };
 
-export function ExerciseModal({ entry, exercise, saved, onSaved, onClose, timer }: Readonly<Props>) {
+export function ExerciseModal({
+  entry,
+  exercise,
+  saved,
+  onSaved,
+  onClose,
+  timer,
+}: Readonly<Props>) {
   const db = useSQLiteContext();
   const [previous] = useState(() => previousSets(db, exercise.name));
   const [rows, setRows] = useState(() =>
