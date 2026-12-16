@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { Duration } from '@/modules/workout/components/Duration';
+import { RestTimer } from '@/modules/workout/components/RestTimer';
 import { ExerciseModal } from '@/modules/workout/components/ExerciseModal';
 import { ExercisePhoto, WorkoutCover } from '@/modules/program/components/ExercisePhoto';
 
@@ -14,6 +15,26 @@ jest.mock('expo-sqlite', () => ({
 }));
 
 const entry = { id: 0, started: 1000, finished: null };
+
+test('rest preview shows the next set and disappears at its deadline', async () => {
+  jest.useFakeTimers({ now: 1000 });
+  const adjustRest = jest.fn();
+  await render(
+    <RestTimer
+      rest={{ seconds: 120, deadline: 3000, paused: null }}
+      next={{ name: 'Pec Deck', position: 1 }}
+      adjustRest={adjustRest}
+    />,
+  );
+  expect(screen.getByText('Rest 0:02')).toBeOnTheScreen();
+  expect(screen.getByText('Next: Pec Deck / Set 1')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('+15s'));
+  expect(adjustRest).toHaveBeenCalledWith('+15');
+  await act(async () => {
+    jest.advanceTimersByTime(2000);
+  });
+  expect(screen.queryByText(/Next: Pec Deck/)).toBeNull();
+});
 
 afterEach(() => {
   jest.useRealTimers();

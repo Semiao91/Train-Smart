@@ -28,7 +28,32 @@ export async function initializeLog(db: DB) {
       reps INTEGER NOT NULL CHECK (reps > 0),
       PRIMARY KEY (session, exercise, position)
     );
+    CREATE TABLE IF NOT EXISTS rest_timer (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      seconds INTEGER NOT NULL DEFAULT 120 CHECK (seconds > 0),
+      deadline INTEGER, paused INTEGER
+    );
+    INSERT OR IGNORE INTO rest_timer(id) VALUES (1);
+    -- An upsert that edits an existing set must not restart rest.
+    CREATE TRIGGER IF NOT EXISTS start_rest AFTER INSERT ON workout_sets BEGIN
+      UPDATE rest_timer SET paused = NULL,
+        deadline = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) + seconds * 1000;
+    END;
+    CREATE TRIGGER IF NOT EXISTS finish_rest AFTER UPDATE OF finished ON sessions BEGIN
+      UPDATE rest_timer SET deadline = NULL, paused = NULL;
+    END;
   `);
+}
+
+export function clearWorkoutData(db: Pick<SQLiteDatabase, 'withTransactionSync' | 'execSync'>) {
+  db.withTransactionSync(() =>
+    db.execSync(`
+    DELETE FROM workout_sets;
+    DELETE FROM sessions;
+    DELETE FROM rest_timer;
+    INSERT INTO rest_timer(id) VALUES (1);
+  `),
+  );
 }
 
 export function sessionId({ cycle, week, day }: Session) {

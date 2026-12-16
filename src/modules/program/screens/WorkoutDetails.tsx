@@ -5,6 +5,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Duration } from '@/modules/workout/components/Duration';
 import { ExerciseModal } from '@/modules/workout/components/ExerciseModal';
+import { RestTimer } from '@/modules/workout/components/RestTimer';
+import { nextSet, type Rest, type RestAction } from '@/modules/workout/services/rest';
 import {
   cancelEmptyWorkout,
   finishWorkout,
@@ -24,11 +26,21 @@ type Props = {
   session: Session;
   entry?: Entry;
   busy: boolean;
+  rest: Rest;
+  adjustRest: (action: RestAction) => void;
   onChange: () => void;
   onBack: () => void;
 };
 
-export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props) {
+export function WorkoutDetails({
+  session,
+  entry,
+  busy,
+  onChange,
+  onBack,
+  rest,
+  adjustRest,
+}: Props) {
   const db = useSQLiteContext();
   const { week, day, workout } = session;
   const id = sessionId(session);
@@ -37,6 +49,11 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
   const [selected, setSelected] = useState<number | null>(null);
   const exercises = workouts[workout];
   const totalSets = exercises.reduce((total, exercise) => total + exercise.sets, 0);
+  const [lastExercise, setLastExercise] = useState(0);
+  const next = nextSet(exercises, saved, lastExercise);
+  const timer = active && (
+    <RestTimer key={rest.deadline ?? 'paused'} next={next} rest={rest} adjustRest={adjustRest} />
+  );
 
   function change(action: () => void) {
     try {
@@ -59,6 +76,17 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
   const footer = (
     <View style={styles.footer}>
       {entry && <Duration entry={entry} />}
+      {selected === null && timer}
+      {active && (
+        <View
+          style={styles.track}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Sets completed"
+          accessibilityValue={{ min: 0, max: totalSets, now: saved.length }}
+        >
+          <View style={[styles.bar, { width: `${(100 * saved.length) / totalSets}%` }]} />
+        </View>
+      )}
       {!entry && (
         <ActionButton
           label={busy ? 'Another workout is active' : 'Start Workout'}
@@ -108,10 +136,21 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
       {exercises.map(({ name, sets, reps: [min, max] }, index) => {
         const logged = saved.filter((set) => set.exercise === name);
         const card = (
-          <Card key={name} style={styles.row} accessible>
+          <Card
+            key={name}
+            style={[styles.row, active && next?.name === name && styles.next]}
+            accessible
+          >
             <ExercisePhoto name={name} position={index + 1} />
             <View style={styles.description}>
               <Text style={typography.label}>{name}</Text>
+              {active && (
+                <Text style={typography.brand}>
+                  {logged.length === sets
+                    ? 'Complete'
+                    : `${next?.name === name ? 'Next / ' : ''}${logged.length}/${sets} saved`}
+                </Text>
+              )}
               <Text style={typography.detail}>
                 {sets} {sets === 1 ? 'set' : 'sets'}: {min}-{max} reps
               </Text>
@@ -143,7 +182,12 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
           entry={entry}
           exercise={exercises[selected]}
           saved={saved.filter((set) => set.exercise === exercises[selected].name)}
-          onSaved={() => setSaved(getSets(db, id))}
+          timer={timer}
+          onSaved={() => {
+            setLastExercise(selected);
+            setSaved(getSets(db, id));
+            onChange();
+          }}
           onClose={() => setSelected(null)}
         />
       )}
@@ -152,6 +196,9 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
 }
 
 const styles = StyleSheet.create({
+  track: { height: 5, backgroundColor: colors.border },
+  bar: { height: 5, backgroundColor: colors.primary },
+  next: { borderColor: colors.accent },
   footer: { padding: spacing.md, gap: spacing.xs },
   back: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 48 },
   row: { flexDirection: 'row', gap: spacing.md },

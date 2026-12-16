@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Alert, Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Screen } from '@/components/layout/Screen';
@@ -15,9 +15,10 @@ type Props = {
   saved: LoggedSet[];
   onSaved: () => void;
   onClose: () => void;
+  timer?: ReactNode;
 };
 
-export function ExerciseModal({ entry, exercise, saved, onSaved, onClose }: Props) {
+export function ExerciseModal({ entry, exercise, saved, onSaved, onClose, timer }: Props) {
   const db = useSQLiteContext();
   const [previous] = useState(() => previousSets(db, exercise.name));
   const [rows, setRows] = useState(() =>
@@ -62,6 +63,7 @@ export function ExerciseModal({ entry, exercise, saved, onSaved, onClose }: Prop
       <Screen
         footer={
           <View style={styles.footer}>
+            {timer}
             <ActionButton label="Back to workout" onPress={close} />
           </View>
         }

@@ -1,4 +1,5 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, CircleCheck } from 'lucide-react-native';
+import { formatDuration, type Entry } from '@/modules/workout/services/log';
 import { WorkoutCover } from './ExercisePhoto';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
@@ -6,9 +7,9 @@ import { colors, spacing, typography } from '@/theme';
 import { workouts } from '../data/workouts';
 import type { Session } from '../services/schedule';
 
-type Props = { session: Session; onSelect: (session: Session) => void; status?: string };
+type Props = { session: Session; onSelect: (session: Session) => void; entry?: Entry };
 
-export function WorkoutCard({ session, onSelect, status }: Props) {
+export function WorkoutCard({ session, onSelect, entry }: Props) {
   const { day, workout } = session;
   return (
     <Pressable accessibilityRole="button" onPress={() => onSelect(session)}>
@@ -20,9 +21,19 @@ export function WorkoutCard({ session, onSelect, status }: Props) {
             <Text style={typography.detail}>
               Day {day} / {workouts[workout].length} exercises
             </Text>
-            {status && <Text style={typography.detail}>{status}</Text>}
+            {entry && (
+              <Text style={typography.detail}>
+                {entry.finished === null
+                  ? 'In progress'
+                  : `Completed / ${formatDuration(entry.finished - entry.started)}`}
+              </Text>
+            )}
           </View>
-          <ChevronRight size={20} color={colors.muted} />
+          {entry && entry.finished !== null ? (
+            <CircleCheck size={26} fill={colors.primary} color={colors.surface} />
+          ) : (
+            <ChevronRight size={20} color={colors.muted} />
+          )}
         </Card>
       )}
     </Pressable>

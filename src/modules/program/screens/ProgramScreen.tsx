@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Modal, Text, Alert } from 'react-native';
+import { Modal, Text, Alert, Pressable, View, StyleSheet } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { loadCycle, sessionId, formatDuration } from '@/modules/workout/services/log';
+import { loadCycle, sessionId, clearWorkoutData } from '@/modules/workout/services/log';
+import { changeRest, readRest } from '@/modules/workout/services/rest';
+import { useRestAlerts } from '@/modules/workout/services/restAlerts';
 import { WorkoutDetails } from './WorkoutDetails';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
-import { typography } from '@/theme';
+import { typography, spacing } from '@/theme';
 import { WeekSelector } from '../components/WeekSelector';
 import { WorkoutCard } from '../components/WorkoutCard';
 import {
@@ -21,6 +23,9 @@ import {
 export function ProgramScreen() {
   const db = useSQLiteContext();
   const [progress, setProgress] = useState(() => loadCycle(db));
+  const [resetCount, setResetCount] = useState(0);
+  const [rest, setRest] = useState(() => readRest(db));
+  useRestAlerts(rest.deadline);
   const { cycle, active, entries } = progress;
   const [selectedIndex, setSelectedIndex] = useState(() =>
     active ? sessionAt(active.id).week - 1 : 0,
@@ -32,6 +37,7 @@ export function ProgramScreen() {
   const entryFor = (item: Session) => entries.find((entry) => entry.id === sessionId(item));
   function refresh() {
     const next = loadCycle(db);
+    setRest(readRest(db));
     setProgress(next);
     if (next.cycle !== cycle) {
       closeDetails();
@@ -40,8 +46,44 @@ export function ProgramScreen() {
     }
   }
 
+  function confirmReset() {
+    Alert.alert(
+      'Clear all workout data?',
+      'This permanently deletes every saved set, all cycles, any active workout and rest settings. Photos and templates stay on this device. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete all logs',
+          style: 'destructive',
+          onPress: () => {
+            try {
+              clearWorkoutData(db);
+              setResetCount((count) => count + 1);
+              setProgress(loadCycle(db));
+              setRest(readRest(db));
+              setSelectedIndex(0);
+              closeDetails();
+              Alert.alert('Workout data cleared');
+            } catch (error) {
+              Alert.alert('Could not reset workout data', String(error));
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  function adjustRest(action: Parameters<typeof changeRest>[1]) {
+    try {
+      changeRest(db, action);
+      setRest(readRest(db));
+    } catch (error) {
+      Alert.alert('Could not update rest timer', String(error));
+    }
+  }
+
   return (
-    <Screen>
+    <Screen key={resetCount}>
       <Text style={typography.brand}>TRAIN SMART</Text>
       <Card>
         <Text style={typography.title}>Upper / Lower</Text>
@@ -62,33 +104,47 @@ export function ProgramScreen() {
           />
         )}
       </Card>
-      <WeekSelector selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
+      <WeekSelector key={cycle} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
       <Text accessibilityRole="header" style={typography.heading}>
         Week {selectedIndex + 1}
       </Text>
       {schedule[selectedIndex].map((item) => {
         const slot = { ...item, cycle };
         const entry = entryFor(slot);
-        return (
-          <WorkoutCard
-            key={item.day}
-            session={slot}
-            onSelect={setSession}
-            status={
-              entry &&
-              (entry.finished === null
-                ? 'In progress'
-                : `Completed / ${formatDuration(entry.finished - entry.started)}`)
-            }
-          />
-        );
+        return <WorkoutCard key={item.day} session={slot} onSelect={setSession} entry={entry} />;
       })}
+      <Card>
+        <Text style={typography.label}>Rest after each new set</Text>
+        <View style={styles.controls}>
+          <Pressable
+            style={styles.control}
+            accessibilityRole="button"
+            disabled={rest.seconds <= 15}
+            onPress={() => adjustRest(rest.seconds - 15)}
+          >
+            <Text style={typography.label}>-15s</Text>
+          </Pressable>
+          <Text style={typography.label}>{rest.seconds}s</Text>
+          <Pressable
+            style={styles.control}
+            accessibilityRole="button"
+            onPress={() => adjustRest(rest.seconds + 15)}
+          >
+            <Text style={typography.label}>+15s</Text>
+          </Pressable>
+        </View>
+      </Card>
+      <Pressable style={styles.control} accessibilityRole="button" onPress={confirmReset}>
+        <Text style={typography.detail}>Clear workout data</Text>
+      </Pressable>
       {session && (
         <Modal animationType="slide" onRequestClose={closeDetails}>
           <WorkoutDetails
             session={session}
             entry={entryFor(session)}
             busy={!!active}
+            rest={rest}
+            adjustRest={adjustRest}
             onChange={refresh}
             onBack={closeDetails}
           />
@@ -97,3 +153,8 @@ export function ProgramScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  controls: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  control: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.sm },
+});

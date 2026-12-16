@@ -15,6 +15,17 @@ records the end time. Partial workouts count toward the 30 completed slots.
 Each cycle uses new session IDs, preserving previous performance on this device.
 Uninstalling the app or clearing app data removes these logs.
 
+Saving a new set starts a two-minute rest countdown. Edits do not restart it.
+Change the default in 15-second increments below the program cards. During rest,
+pause, resume, skip or adjust the current countdown without changing the default.
+The preview shows the next unsaved set. Allow Android notifications for local
+rest alerts while locked; delivery depends on Android power and notification settings.
+Completed workouts show a blue checkmark and remain available for review.
+
+For testing, **Clear workout data** below the program cards requires confirmation.
+It permanently removes all cycles, sets, active workouts and rest settings, then
+returns to week 1. Templates and images are not removed.
+
 ## Offline photo preview
 
 Every workout includes at least one exercise photo. Start a workout and tap a photographed exercise for a larger

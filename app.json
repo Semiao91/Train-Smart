@@ -4,6 +4,7 @@
     "slug": "train-smart",
     "version": "0.1.0",
     "platforms": ["android"],
+    "plugins": ["expo-notifications"],
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.semiao91.trainsmart",
