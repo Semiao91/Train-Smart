@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Modal, Text } from 'react-native';
+import { WorkoutDetails } from './WorkoutDetails';
+import type { Session } from '../services/schedule';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { typography } from '@/theme';
@@ -9,6 +11,8 @@ import { daysPerWeek, schedule, sessionsPerCycle, weeksPerCycle } from '../servi
 
 export function ProgramScreen() {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [session, setSession] = useState<Session | null>(null);
+  const closeDetails = () => setSession(null);
 
   return (
     <Screen>
@@ -23,9 +27,14 @@ export function ProgramScreen() {
       <Text accessibilityRole="header" style={typography.heading}>
         Week {selectedIndex + 1}
       </Text>
-      {schedule[selectedIndex].map(({ day, workout }) => (
-        <WorkoutCard key={day} day={day} workout={workout} />
+      {schedule[selectedIndex].map((item) => (
+        <WorkoutCard key={item.day} session={item} onSelect={setSession} />
       ))}
+      {session && (
+        <Modal animationType="slide" onRequestClose={closeDetails}>
+          <WorkoutDetails session={session} onBack={closeDetails} />
+        </Modal>
+      )}
     </Screen>
   );
 }

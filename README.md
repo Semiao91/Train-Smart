@@ -3,7 +3,8 @@
 Offline Android training schedule built with Expo, React Native and TypeScript.
 Choose a week to preview its three workouts. The four workouts rotate across
 week boundaries. After 30 sessions the schedule starts again at Upper A in
-week 1 of the next cycle. Browsing does not record completion.
+week 1 of the next cycle. Tap a workout to view the ordered exercises, sets and
+rep ranges stored in `src/modules/program/data/workouts.ts`. Browsing does not record completion.
 
 This scaffold does not store workouts yet. Future logs should use the lifetime
 session index, not just week and day, so starting a cycle never replaces history.
@@ -43,3 +44,7 @@ Do not commit personal records, screenshots or signing keys.
 2. Tap Week 2. Expect Lower B, Upper A, Lower A.
 3. Scroll to Week 10. Expect Lower B, Upper A, Lower A. Return to Week 1
    and confirm the original three workouts appear.
+4. Open Lower A and check the fifth exercise is Single Leg Press (Glute Focused),
+   1 set of 5-7 reps. Use Android Back. Open Upper B, check the third exercise
+   is Incline Dumbbell Fly, 1 set of 7-9 reps, and use the on-screen back button.
+   Both should return to the same selected week.

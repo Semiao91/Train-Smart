@@ -1,4 +1,6 @@
 const rotation = ['Upper A', 'Lower A', 'Upper B', 'Lower B'] as const;
+export type Workout = (typeof rotation)[number];
+export type Session = ReturnType<typeof sessionAt>;
 export const daysPerWeek = 3;
 export const weeksPerCycle = 10;
 export const sessionsPerCycle = weeksPerCycle * daysPerWeek;
