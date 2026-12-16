@@ -15,7 +15,7 @@ type Props = {
   current: boolean;
 };
 
-export function WorkoutCard({ session, onSelect, entry, current }: Readonly<Props>) {
+export function WorkoutCard({ session, onSelect, entry, current }: Props) {
   const { day, workout } = session;
   const locked = !entry && !current;
   return (
