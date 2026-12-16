@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Train Smart",
+    "slug": "train-smart",
+    "version": "0.1.0",
+    "platforms": ["android"],
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.semiao91.trainsmart",
+      "allowBackup": false
+    }
+  }
+}
