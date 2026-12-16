@@ -6,12 +6,19 @@ week boundaries. After 30 sessions the schedule starts again at Upper A in
 week 1 of the next cycle. Tap a workout to view the ordered exercises, sets and
 rep ranges stored in `src/modules/program/data/workouts.ts`. Browsing does not record completion.
 
-This scaffold does not store workouts yet. Future logs should use the lifetime
-session index, not just week and day, so starting a cycle never replaces history.
+Tap **Start Workout** to start the timer. Tap an exercise, enter kg (0 for
+bodyweight) and reps, then save each set. Only saved sets persist. SQLite
+keeps the active session and start time across restarts; background time counts.
+One workout can be active at a time. Cancel an empty workout or confirm
+**Finish Workout** after at least one set. Finishing locks the saved sets and
+records the end time. Partial workouts count toward the 30 completed slots.
+Each cycle uses new session IDs, preserving previous performance on this device.
+Uninstalling the app or clearing app data removes these logs.
 
 ## Structure
 
 - `src/App.tsx` sets up app-wide providers and the initial screen.
+- `src/modules/workout` owns exercise logging, timing and SQLite persistence.
 - `src/modules/program` owns the workout schedule, week selector and workout cards.
   Keep scheduling logic in `services` independent of React so Node can test it directly.
 - `src/components` contains shared layout and UI elements. `src/theme` defines
@@ -48,3 +55,8 @@ Do not commit personal records, screenshots or signing keys.
    1 set of 5-7 reps. Use Android Back. Open Upper B, check the third exercise
    is Incline Dumbbell Fly, 1 set of 7-9 reps, and use the on-screen back button.
    Both should return to the same selected week.
+5. Start Upper A, save a set, edit it, then restart offline. Verify the timer
+   includes elapsed time, the saved value is restored and another start is blocked.
+6. Cancel the partial finish prompt, then confirm it. Check that the duration
+   stops and the card shows completion. Start Upper A in week 2 and check that
+   the exercise shows the previous saved set.
