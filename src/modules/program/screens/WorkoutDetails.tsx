@@ -19,7 +19,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/theme';
 import { workouts } from '../data/workouts';
-import { ExercisePhoto, photoCredits, WorkoutCover } from '../components/ExercisePhoto';
+import { ExercisePhoto, WorkoutCover } from '../components/ExercisePhoto';
 import type { Session } from '../services/schedule';
 
 type Props = {
@@ -40,7 +40,7 @@ export function WorkoutDetails({
   onBack,
   rest,
   adjustRest,
-}: Props) {
+}: Readonly<Props>) {
   const db = useSQLiteContext();
   const { week, day, workout } = session;
   const id = sessionId(session);
@@ -170,13 +170,6 @@ export function WorkoutDetails({
           card
         );
       })}
-      <Pressable
-        accessibilityRole="button"
-        style={styles.back}
-        onPress={() => Alert.alert('Photo credits', photoCredits)}
-      >
-        <Text style={typography.detail}>Photo credits</Text>
-      </Pressable>
       {entry && active && selected !== null && (
         <ExerciseModal
           entry={entry}

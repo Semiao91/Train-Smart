@@ -10,7 +10,7 @@ type Props = {
   onSelect: (index: number) => void;
 };
 
-export function WeekSelector({ selectedIndex, unlocked, onSelect }: Props) {
+export function WeekSelector({ selectedIndex, unlocked, onSelect }: Readonly<Props>) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const positions = useRef<number[]>([]);
   function reveal(index: number) {

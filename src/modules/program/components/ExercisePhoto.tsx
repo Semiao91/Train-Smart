@@ -23,10 +23,10 @@ const coverDefaults: Record<Workout, string> = {
 export function WorkoutCover({
   workout,
   compact = false,
-}: {
+}: Readonly<{
   workout: Workout;
   compact?: boolean;
-}) {
+}>) {
   return (
     <Image
       source={photos[workout] ?? photos[coverDefaults[workout]]}
@@ -36,18 +36,9 @@ export function WorkoutCover({
   );
 }
 
-export const photoCredits = [
-  'Wikimedia Commons, resized JPEGs:',
-  'Overhand Pull Up: Sgt. Dylan Bowyer (public domain)',
-  'Flat Barbell Press: Staff Sgt. Alexander Henninger (public domain)',
-  'LegExtensionMachineExercise.JPG and LyingLegCurlMachineExercise.JPG: GeorgeStepanek, CC BY-SA 3.0\nhttps://commons.wikimedia.org/?curid=42921\nhttps://commons.wikimedia.org/?curid=42923\nhttps://creativecommons.org/licenses/by-sa/3.0/',
-  'Kadir Gırdoğlu: Siyahgiyen, CC BY-SA 4.0\nhttps://commons.wikimedia.org/?curid=53279973\nhttps://creativecommons.org/licenses/by-sa/4.0/',
-  'David Jobson & Ziggy Chima; machine hack squat: brett jordan, CC BY 2.0\nhttps://commons.wikimedia.org/?curid=92280384\nhttps://creativecommons.org/licenses/by/2.0/',
-].join('\n\n');
-
 type Props = { name: string; position?: number };
 
-export function ExercisePhoto({ name, position }: Props) {
+export function ExercisePhoto({ name, position }: Readonly<Props>) {
   const source = photos[name];
   if (!source) {
     return position === undefined ? null : <Text style={typography.brand}>{position}</Text>;
