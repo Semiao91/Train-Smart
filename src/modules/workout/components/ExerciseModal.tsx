@@ -7,6 +7,7 @@ import { ActionButton } from '@/components/ui/ActionButton';
 import { colors, spacing, radius, typography } from '@/theme';
 import { previousSets, saveSet, type LoggedSet, type Entry } from '../services/log';
 import { Duration } from './Duration';
+import { ExercisePhoto } from '@/modules/program/components/ExercisePhoto';
 
 type Props = {
   entry: Entry;
@@ -69,6 +70,7 @@ export function ExerciseModal({ entry, exercise, saved, onSaved, onClose }: Prop
         <Text accessibilityRole="header" style={typography.heading}>
           {exercise.name}
         </Text>
+        <ExercisePhoto name={exercise.name} />
         <Text style={typography.detail}>
           Target: {exercise.reps.join('-')} reps / Use 0 kg for bodyweight
         </Text>
