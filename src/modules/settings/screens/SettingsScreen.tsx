@@ -4,15 +4,17 @@ import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/theme';
 import { Badge } from '@/components/ui/Badge';
+import { BackupCard } from '@/modules/backup/components/BackupCard';
 
 type Props = {
   seconds: number;
   onDuration: (seconds: number) => void;
   onReset: () => void;
+  onRestored: () => void;
   onBack: () => void;
 };
 
-export function SettingsScreen({ seconds, onDuration, onReset, onBack }: Props) {
+export function SettingsScreen({ seconds, onDuration, onReset, onRestored, onBack }: Props) {
   return (
     <Screen>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}>
@@ -46,6 +48,7 @@ export function SettingsScreen({ seconds, onDuration, onReset, onBack }: Props) 
           </Pressable>
         </View>
       </Card>
+      <BackupCard onRestored={onRestored} />
       <Text style={typography.brand}>DANGER ZONE</Text>
       <Card>
         <Text style={typography.detail}>

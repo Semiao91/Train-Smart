@@ -58,6 +58,16 @@ export function ProgramScreen() {
     }
   }
 
+  function reloadAll() {
+    const next = loadCycle(db);
+    setSettingsOpen(false);
+    setResetCount((count) => count + 1);
+    setProgress(next);
+    setRest(readRest(db));
+    setSelectedIndex(sessionAt(currentSessionId(next)).week - 1);
+    closeDetails();
+  }
+
   function confirmReset() {
     Alert.alert(
       'Clear all workout data?',
@@ -70,12 +80,7 @@ export function ProgramScreen() {
           onPress: () => {
             try {
               clearWorkoutData(db);
-              setSettingsOpen(false);
-              setResetCount((count) => count + 1);
-              setProgress(loadCycle(db));
-              setRest(readRest(db));
-              setSelectedIndex(0);
-              closeDetails();
+              reloadAll();
               Alert.alert('Workout data cleared');
             } catch (error) {
               Alert.alert('Could not reset workout data', String(error));
@@ -155,6 +160,7 @@ export function ProgramScreen() {
             seconds={rest.seconds}
             onDuration={adjustRest}
             onReset={confirmReset}
+            onRestored={reloadAll}
             onBack={() => setSettingsOpen(false)}
           />
         </Modal>
