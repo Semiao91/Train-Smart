@@ -1,7 +1,7 @@
 const rotation = ['Upper A', 'Lower A', 'Upper B', 'Lower B'] as const;
-const daysPerWeek = 3;
+export const daysPerWeek = 3;
 export const weeksPerCycle = 10;
-const sessionsPerCycle = weeksPerCycle * daysPerWeek;
+export const sessionsPerCycle = weeksPerCycle * daysPerWeek;
 
 export function sessionAt(index: number) {
   if (!Number.isSafeInteger(index) || index < 0) {
