@@ -1,12 +1,15 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/theme';
 
-export function Screen({ children }: PropsWithChildren) {
+export function Screen({ children, footer }: PropsWithChildren<{ footer?: ReactNode }>) {
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+        {children}
+      </ScrollView>
+      {footer}
     </SafeAreaView>
   );
 }
