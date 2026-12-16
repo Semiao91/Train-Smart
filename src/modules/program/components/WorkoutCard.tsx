@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck } from 'lucide-react-native';
+import { ChevronRight, CircleCheck, Lock } from 'lucide-react-native';
 import { formatDuration, type Entry } from '@/modules/workout/services/log';
 import { WorkoutCover } from './ExercisePhoto';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,17 +7,31 @@ import { colors, spacing, typography } from '@/theme';
 import { workouts } from '../data/workouts';
 import type { Session } from '../services/schedule';
 
-type Props = { session: Session; onSelect: (session: Session) => void; entry?: Entry };
+type Props = {
+  session: Session;
+  onSelect: (session: Session) => void;
+  entry?: Entry;
+  current: boolean;
+};
 
-export function WorkoutCard({ session, onSelect, entry }: Props) {
+export function WorkoutCard({ session, onSelect, entry, current }: Props) {
   const { day, workout } = session;
+  const locked = !entry && !current;
   return (
-    <Pressable accessibilityRole="button" onPress={() => onSelect(session)}>
+    <Pressable
+      accessibilityRole="button"
+      disabled={locked}
+      accessibilityState={{ disabled: locked }}
+      onPress={() => onSelect(session)}
+    >
       {({ pressed }) => (
-        <Card style={[styles.row, pressed && styles.pressed]}>
+        <Card
+          style={[styles.row, locked && styles.locked, (pressed || current) && styles.highlight]}
+        >
           <WorkoutCover workout={workout} compact />
           <View style={styles.description}>
             <Text style={typography.label}>{workout}</Text>
+            {current && !entry && <Text style={typography.brand}>Up next</Text>}
             <Text style={typography.detail}>
               Day {day} / {workouts[workout].length} exercises
             </Text>
@@ -29,7 +43,9 @@ export function WorkoutCard({ session, onSelect, entry }: Props) {
               </Text>
             )}
           </View>
-          {entry && entry.finished !== null ? (
+          {locked ? (
+            <Lock size={20} color={colors.muted} />
+          ) : entry && entry.finished !== null ? (
             <CircleCheck size={26} fill={colors.primary} color={colors.surface} />
           ) : (
             <ChevronRight size={20} color={colors.muted} />
@@ -43,5 +59,6 @@ export function WorkoutCard({ session, onSelect, entry }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm },
   description: { flex: 1, gap: spacing.xs },
-  pressed: { borderColor: colors.accent },
+  highlight: { borderColor: colors.accent },
+  locked: { opacity: 0.55 },
 });

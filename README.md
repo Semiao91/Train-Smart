@@ -1,7 +1,10 @@
 # Train Smart
 
 Offline Android training schedule built with Expo, React Native and TypeScript.
-Choose a week to preview its three workouts. The four workouts rotate across
+Finish workouts in order. Only the next workout can start; future days and weeks
+are locked until you progress, regardless of calendar time. The program opens
+on your active workout or first unfinished day. Completed sessions in this cycle
+remain readable, including older logs recorded out of order. The four workouts rotate across
 week boundaries. After 30 sessions the schedule starts again at Upper A in
 week 1 of the next cycle. Tap a workout to view the ordered exercises, sets and
 rep ranges stored in `src/modules/program/data/workouts.ts`. Browsing does not record completion.
@@ -16,13 +19,14 @@ Each cycle uses new session IDs, preserving previous performance on this device.
 Uninstalling the app or clearing app data removes these logs.
 
 Saving a new set starts a two-minute rest countdown. Edits do not restart it.
-Change the default in 15-second increments below the program cards. During rest,
+Use the gear icon to open **Settings > Default rest duration** and change it in
+15-second increments. During rest,
 pause, resume, skip or adjust the current countdown without changing the default.
 The preview shows the next unsaved set. Allow Android notifications for local
 rest alerts while locked; delivery depends on Android power and notification settings.
 Completed workouts show a blue checkmark and remain available for review.
 
-For testing, **Clear workout data** below the program cards requires confirmation.
+For testing, **Settings > Danger Zone > Clear workout data** requires confirmation.
 It permanently removes all cycles, sets, active workouts and rest settings, then
 returns to week 1. Templates and images are not removed.
 
@@ -86,15 +90,11 @@ Do not commit personal records, screenshots or signing keys.
 ## Android smoke test
 
 1. Launch the standalone APK in airplane mode. Expect Upper A, Lower A, Upper B.
-2. Tap Week 2. Expect Lower B, Upper A, Lower A.
-3. Scroll to Week 10. Expect Lower B, Upper A, Lower A. Return to Week 1
-   and confirm the original three workouts appear.
-4. Open Lower A and check the fifth exercise is Single Leg Press (Glute Focused),
-   1 set of 5-7 reps. Use Android Back. Open Upper B, check the third exercise
-   is Incline Dumbbell Fly, 1 set of 7-9 reps, and use the on-screen back button.
-   Both should return to the same selected week.
-5. Start Upper A, save a set, edit it, then restart offline. Verify the timer
+2. Confirm Lower A, Upper B and Week 2 are locked. Open Settings, change rest,
+   cancel a reset and verify the preference is retained.
+3. Start Upper A, save a set, edit it, then restart offline. Verify the timer
    includes elapsed time, the saved value is restored and another start is blocked.
-6. Cancel the partial finish prompt, then confirm it. Check that the duration
-   stops and the card shows completion. Start Upper A in week 2 and check that
-   the exercise shows the previous saved set.
+4. Cancel the partial finish prompt, then confirm it. Check that Upper A is
+   completed and only Lower A unlocks. Finish Lower A and then Upper B.
+5. Expect Week 2 selected with Lower B available. Review Week 1, then reopen
+   the app and verify Week 2 is selected again.

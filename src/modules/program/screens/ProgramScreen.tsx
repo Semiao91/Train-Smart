@@ -2,13 +2,20 @@ import { useState } from 'react';
 import { Modal, Text, Alert, Pressable, View, StyleSheet } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { loadCycle, sessionId, clearWorkoutData } from '@/modules/workout/services/log';
+import {
+  loadCycle,
+  sessionId,
+  clearWorkoutData,
+  currentSessionId,
+} from '@/modules/workout/services/log';
+import { Settings } from 'lucide-react-native';
+import { SettingsScreen } from '@/modules/settings/screens/SettingsScreen';
 import { changeRest, readRest } from '@/modules/workout/services/rest';
 import { useRestAlerts } from '@/modules/workout/services/restAlerts';
 import { WorkoutDetails } from './WorkoutDetails';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
-import { typography, spacing } from '@/theme';
+import { typography, colors } from '@/theme';
 import { WeekSelector } from '../components/WeekSelector';
 import { WorkoutCard } from '../components/WorkoutCard';
 import {
@@ -24,12 +31,15 @@ export function ProgramScreen() {
   const db = useSQLiteContext();
   const [progress, setProgress] = useState(() => loadCycle(db));
   const [resetCount, setResetCount] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [rest, setRest] = useState(() => readRest(db));
   useRestAlerts(rest.deadline);
   const { cycle, active, entries } = progress;
-  const [selectedIndex, setSelectedIndex] = useState(() =>
-    active ? sessionAt(active.id).week - 1 : 0,
-  );
+  const currentId = currentSessionId(progress);
+  const current = sessionAt(currentId);
+  const unlocked = new Set(entries.map((entry) => sessionAt(entry.id).week - 1));
+  unlocked.add(current.week - 1);
+  const [selectedIndex, setSelectedIndex] = useState(current.week - 1);
   const [session, setSession] = useState<Session | null>(() =>
     active ? sessionAt(active.id) : null,
   );
@@ -39,9 +49,11 @@ export function ProgramScreen() {
     const next = loadCycle(db);
     setRest(readRest(db));
     setProgress(next);
-    if (next.cycle !== cycle) {
+    if (currentSessionId(next) !== currentId) {
+      setSelectedIndex(sessionAt(currentSessionId(next)).week - 1);
       closeDetails();
-      setSelectedIndex(0);
+    }
+    if (next.cycle !== cycle) {
       Alert.alert('Cycle complete', `All workouts saved. Starting cycle ${next.cycle} at week 1.`);
     }
   }
@@ -58,6 +70,7 @@ export function ProgramScreen() {
           onPress: () => {
             try {
               clearWorkoutData(db);
+              setSettingsOpen(false);
               setResetCount((count) => count + 1);
               setProgress(loadCycle(db));
               setRest(readRest(db));
@@ -84,59 +97,68 @@ export function ProgramScreen() {
 
   return (
     <Screen key={resetCount}>
-      <Text style={typography.brand}>TRAIN SMART</Text>
+      <View style={styles.header}>
+        <Text style={typography.brand}>TRAIN SMART</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          style={styles.settings}
+          onPress={() => setSettingsOpen(true)}
+        >
+          <Settings color={colors.accent} size={26} />
+        </Pressable>
+      </View>
       <Card>
         <Text style={typography.title}>Upper / Lower</Text>
         <Text style={typography.detail}>
           {weeksPerCycle} weeks / {daysPerWeek} days per week / {sessionsPerCycle} workouts
         </Text>
         <Text style={typography.detail}>
-          Cycle {cycle} / {entries.filter((item) => item.finished !== null).length} completed
+          Cycle {cycle} / Week {current.week} /{' '}
+          {entries.filter((item) => item.finished !== null).length} completed
         </Text>
         {active && (
           <ActionButton
             label={`Resume ${sessionAt(active.id).workout}`}
             onPress={() => {
-              const current = sessionAt(active.id);
               setSelectedIndex(current.week - 1);
               setSession(current);
             }}
           />
         )}
       </Card>
-      <WeekSelector key={cycle} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
+      <WeekSelector
+        key={cycle}
+        unlocked={unlocked}
+        selectedIndex={selectedIndex}
+        onSelect={setSelectedIndex}
+      />
       <Text accessibilityRole="header" style={typography.heading}>
         Week {selectedIndex + 1}
       </Text>
       {schedule[selectedIndex].map((item) => {
         const slot = { ...item, cycle };
         const entry = entryFor(slot);
-        return <WorkoutCard key={item.day} session={slot} onSelect={setSession} entry={entry} />;
+        return (
+          <WorkoutCard
+            key={item.day}
+            session={slot}
+            current={sessionId(slot) === currentId}
+            onSelect={setSession}
+            entry={entry}
+          />
+        );
       })}
-      <Card>
-        <Text style={typography.label}>Rest after each new set</Text>
-        <View style={styles.controls}>
-          <Pressable
-            style={styles.control}
-            accessibilityRole="button"
-            disabled={rest.seconds <= 15}
-            onPress={() => adjustRest(rest.seconds - 15)}
-          >
-            <Text style={typography.label}>-15s</Text>
-          </Pressable>
-          <Text style={typography.label}>{rest.seconds}s</Text>
-          <Pressable
-            style={styles.control}
-            accessibilityRole="button"
-            onPress={() => adjustRest(rest.seconds + 15)}
-          >
-            <Text style={typography.label}>+15s</Text>
-          </Pressable>
-        </View>
-      </Card>
-      <Pressable style={styles.control} accessibilityRole="button" onPress={confirmReset}>
-        <Text style={typography.detail}>Clear workout data</Text>
-      </Pressable>
+      {settingsOpen && (
+        <Modal animationType="slide" onRequestClose={() => setSettingsOpen(false)}>
+          <SettingsScreen
+            seconds={rest.seconds}
+            onDuration={adjustRest}
+            onReset={confirmReset}
+            onBack={() => setSettingsOpen(false)}
+          />
+        </Modal>
+      )}
       {session && (
         <Modal animationType="slide" onRequestClose={closeDetails}>
           <WorkoutDetails
@@ -155,6 +177,6 @@ export function ProgramScreen() {
 }
 
 const styles = StyleSheet.create({
-  controls: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  control: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  settings: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

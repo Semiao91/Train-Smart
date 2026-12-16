@@ -6,6 +6,7 @@ export const colors = {
   border: '#38383C',
   primary: '#285FC6',
   accent: '#90B9FF',
+  danger: '#FF8989',
   text: '#FFFFFF',
   muted: '#B6B6BF',
 };
