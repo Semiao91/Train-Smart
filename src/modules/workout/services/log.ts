@@ -73,11 +73,19 @@ export function loadCycle(db: DB) {
   return { cycle, entries, active: entries.find((entry) => entry.finished === null) };
 }
 
+export function currentSessionId({ cycle, entries, active }: ReturnType<typeof loadCycle>) {
+  if (active) return active.id;
+  // Older versions allowed workouts to be completed out of order.
+  const completed = new Set(entries.map((entry) => entry.id));
+  let id = (cycle - 1) * sessionsPerCycle;
+  while (completed.has(id)) id++;
+  return id;
+}
+
 export function startWorkout(db: DB, id: number, now = Date.now()) {
   const progress = loadCycle(db);
   if (progress.active) throw new Error('Finish the active workout first.');
-  if (sessionAt(id).cycle !== progress.cycle || progress.entries.some((entry) => entry.id === id))
-    throw new Error('This session is not available.');
+  if (id !== currentSessionId(progress)) throw new Error('Only the next workout can be started.');
   db.runSync('INSERT INTO sessions (id, started) VALUES (?, ?)', id, now);
 }
 
