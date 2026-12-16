@@ -21,6 +21,7 @@ import { colors, spacing, typography } from '@/theme';
 import { workouts } from '../data/workouts';
 import { ExercisePhoto, WorkoutCover } from '../components/ExercisePhoto';
 import type { Session } from '../services/schedule';
+import { Badge } from '@/components/ui/Badge';
 
 type Props = {
   session: Session;
@@ -129,9 +130,10 @@ export function WorkoutDetails({
       <Text accessibilityRole="header" style={typography.title}>
         {workout}
       </Text>
-      <Text style={typography.detail}>
-        {exercises.length} exercises / {totalSets} sets
-      </Text>
+<View style={styles.badges}>
+  <Badge label={`${exercises.length} exercises`} />
+  <Badge label={`${totalSets} sets`} />
+</View>
       {active && <Text style={typography.detail}>Tap an exercise to log sets.</Text>}
       {exercises.map(({ name, sets, reps: [min, max] }, index) => {
         const logged = saved.filter((set) => set.exercise === name);
@@ -196,4 +198,9 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 48 },
   row: { flexDirection: 'row', gap: spacing.md },
   description: { flex: 1, gap: spacing.xs },
+badges: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: spacing.xs,
+},
 });

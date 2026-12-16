@@ -3,7 +3,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 type Props = { label: string; onPress: () => void; disabled?: boolean };
 
-export function ActionButton({ label, onPress, disabled }: Props) {
+export function ActionButton({ label, onPress, disabled }: Readonly<Props>) {
   return (
     <Pressable
       accessibilityRole="button"

@@ -47,7 +47,7 @@ export function ExercisePhoto({ name, position }: Readonly<Props>) {
     <Image
       source={source}
       accessibilityLabel={`${name} reference`}
-      resizeMode="contain"
+      resizeMode="cover"
       style={[styles.photo, position === undefined ? styles.large : styles.thumbnail]}
     />
   );

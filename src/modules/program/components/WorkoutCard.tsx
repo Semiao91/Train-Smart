@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/theme';
 import { workouts } from '../data/workouts';
 import type { Session } from '../services/schedule';
+import { Badge } from '@/components/ui/Badge';
 
 type Props = {
   session: Session;
@@ -32,9 +33,10 @@ export function WorkoutCard({ session, onSelect, entry, current }: Readonly<Prop
           <View style={styles.description}>
             <Text style={typography.label}>{workout}</Text>
             {current && !entry && <Text style={typography.brand}>Up next</Text>}
-            <Text style={typography.detail}>
-              Day {day} / {workouts[workout].length} exercises
-            </Text>
+<View style={styles.badges}>
+  <Badge label={`Day ${day}`} />
+  <Badge label={`${workouts[workout].length} exercises`} />
+</View>
             {entry && (
               <Text style={typography.detail}>
                 {entry.finished === null
@@ -61,4 +63,9 @@ const styles = StyleSheet.create({
   description: { flex: 1, gap: spacing.xs },
   highlight: { borderColor: colors.accent },
   locked: { opacity: 0.55 },
+  badges: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: spacing.xs,
+},
 });
