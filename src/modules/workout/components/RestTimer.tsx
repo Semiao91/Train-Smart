@@ -10,7 +10,7 @@ type Props = {
   next: ReturnType<typeof nextSet>;
 };
 
-export function RestTimer({ rest, adjustRest, next }: Props) {
+export function RestTimer({ rest, adjustRest, next }: Readonly<Props>) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!rest.deadline) return;

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/theme';
+import { Badge } from '@/components/ui/Badge';
 
 type Props = {
   seconds: number;
@@ -33,7 +34,7 @@ export function SettingsScreen({ seconds, onDuration, onReset, onBack }: Props) 
             disabled={seconds <= 15}
             onPress={() => onDuration(seconds - 15)}
           >
-            <Text style={typography.label}>-15s</Text>
+            <Badge label="-15s" />
           </Pressable>
           <Text style={typography.label}>{seconds}s</Text>
           <Pressable
@@ -41,7 +42,7 @@ export function SettingsScreen({ seconds, onDuration, onReset, onBack }: Props) 
             accessibilityRole="button"
             onPress={() => onDuration(seconds + 15)}
           >
-            <Text style={typography.label}>+15s</Text>
+            <Badge label="+15s" />
           </Pressable>
         </View>
       </Card>
