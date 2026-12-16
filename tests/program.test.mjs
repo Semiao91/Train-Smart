@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { schedule, sessionAt } from '../src/program.ts';
+import { schedule, sessionAt } from '../src/modules/program/services/schedule.ts';
 
 test('each week has three sessions and the rotation continues across weeks', () => {
   assert.equal(schedule.length, 10);
   for (const week of schedule) {
-    assert.deepEqual(week.map(session => session.day), [1, 2, 3]);
+    assert.deepEqual(
+      week.map((session) => session.day),
+      [1, 2, 3],
+    );
   }
-  const names = schedule.flat().map(session => session.workout);
+  const names = schedule.flat().map((session) => session.workout);
   assert.deepEqual(names, [
     ...Array(7).fill(['Upper A', 'Lower A', 'Upper B', 'Lower B']).flat(),
-    'Upper A', 'Lower A',
+    'Upper A',
+    'Lower A',
   ]);
 });
 

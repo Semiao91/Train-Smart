@@ -12,6 +12,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
   build:
     name: Android build
     runs-on: ubuntu-latest
@@ -31,8 +49,6 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci --include=dev
-      - run: npm run typecheck
-      - run: npm test
       - run: npm run prebuild:android
       - name: Compile release APK with bundled JavaScript
         working-directory: android

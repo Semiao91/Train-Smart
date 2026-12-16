@@ -2,7 +2,7 @@
 - What changed and why:
 
 ## Verification
-- [ ] Type check and tests pass
+- [ ] Lint, formatting, type check and tests pass
 - [ ] Android build passes
 - [ ] Relevant device flow checked (or explain why not)
 
