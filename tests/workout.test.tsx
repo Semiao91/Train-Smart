@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { Duration } from '@/modules/workout/components/Duration';
 import { ExerciseModal } from '@/modules/workout/components/ExerciseModal';
+import { ExercisePhoto, WorkoutCover } from '@/modules/program/components/ExercisePhoto';
 
 const mockWrite = jest.fn(() => ({ changes: 1 }));
 jest.mock('expo-sqlite', () => ({
@@ -18,6 +19,21 @@ afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
   jest.clearAllMocks();
+});
+
+test('shows a reference for matched movements and keeps unmatched rows numbered', async () => {
+  await render(<ExercisePhoto name="Leg Extension" position={3} />);
+  expect(screen.getByLabelText('Leg Extension reference')).toBeOnTheScreen();
+  await screen.rerender(<ExercisePhoto name="Unknown exercise" position={2} />);
+  expect(screen.queryByLabelText('Leg Extension reference')).toBeNull();
+  expect(screen.getByText('2')).toBeOnTheScreen();
+});
+
+test('workout previews show the selected cover in compact and full layouts', async () => {
+  await render(<WorkoutCover workout="Upper A" compact />);
+  expect(screen.getByLabelText('Upper A cover')).toBeOnTheScreen();
+  await screen.rerender(<WorkoutCover workout="Lower B" />);
+  expect(screen.getByLabelText('Lower B cover')).toBeOnTheScreen();
 });
 
 test('resumes elapsed time from the start and freezes at the finish timestamp', async () => {

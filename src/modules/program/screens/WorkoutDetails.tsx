@@ -17,6 +17,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/theme';
 import { workouts } from '../data/workouts';
+import { ExercisePhoto, photoCredits, WorkoutCover } from '../components/ExercisePhoto';
 import type { Session } from '../services/schedule';
 
 type Props = {
@@ -93,6 +94,7 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
         <ArrowLeft color={colors.accent} size={22} />
         <Text style={typography.label}>Back to week {week}</Text>
       </Pressable>
+      <WorkoutCover workout={workout} />
       <Text style={typography.brand}>
         WEEK {week} / DAY {day}
       </Text>
@@ -107,7 +109,7 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
         const logged = saved.filter((set) => set.exercise === name);
         const card = (
           <Card key={name} style={styles.row} accessible>
-            <Text style={typography.brand}>{index + 1}</Text>
+            <ExercisePhoto name={name} position={index + 1} />
             <View style={styles.description}>
               <Text style={typography.label}>{name}</Text>
               <Text style={typography.detail}>
@@ -129,6 +131,13 @@ export function WorkoutDetails({ session, entry, busy, onChange, onBack }: Props
           card
         );
       })}
+      <Pressable
+        accessibilityRole="button"
+        style={styles.back}
+        onPress={() => Alert.alert('Photo credits', photoCredits)}
+      >
+        <Text style={typography.detail}>Photo credits</Text>
+      </Pressable>
       {entry && active && selected !== null && (
         <ExerciseModal
           entry={entry}

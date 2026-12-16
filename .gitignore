@@ -2,6 +2,8 @@ node_modules/
 .expo/
 dist/
 coverage/
+assets/personal/
+assets/photos.android.ts
 android/
 ios/
 .env*

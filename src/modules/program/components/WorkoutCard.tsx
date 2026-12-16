@@ -1,4 +1,5 @@
-import { ChevronRight, Dumbbell } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { WorkoutCover } from './ExercisePhoto';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/theme';
@@ -13,7 +14,7 @@ export function WorkoutCard({ session, onSelect, status }: Props) {
     <Pressable accessibilityRole="button" onPress={() => onSelect(session)}>
       {({ pressed }) => (
         <Card style={[styles.row, pressed && styles.pressed]}>
-          <Dumbbell size={22} color={colors.accent} />
+          <WorkoutCover workout={workout} compact />
           <View style={styles.description}>
             <Text style={typography.label}>{workout}</Text>
             <Text style={typography.detail}>
@@ -29,7 +30,7 @@ export function WorkoutCard({ session, onSelect, status }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm },
   description: { flex: 1, gap: spacing.xs },
   pressed: { borderColor: colors.accent },
 });

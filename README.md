@@ -15,6 +15,27 @@ records the end time. Partial workouts count toward the 30 completed slots.
 Each cycle uses new session IDs, preserving previous performance on this device.
 Uninstalling the app or clearing app data removes these logs.
 
+## Offline photo preview
+
+Every workout includes at least one exercise photo. Start a workout and tap a photographed exercise for a larger
+view. Other exercises keep their numbered rows. Credits are available offline
+at the bottom of the workout list.
+
+Workout cards and details use photos from the corresponding exercises by default.
+For a personal Android build, an ignored `assets/photos.android.ts` can export
+`personalPhotos` keyed by workout or exercise name with static `require` calls
+into `assets/personal/`. Keep both together outside Git. CI and clean checkouts
+use `assets/photos.ts` instead. Do not distribute builds containing private images.
+
+Photos from Wikimedia Commons, resized and saved as JPEGs:
+
+- [Overhand Pull Up](https://commons.wikimedia.org/?curid=56518419) by Sgt. Dylan Bowyer, public domain.
+- [Flat Barbell Press](https://commons.wikimedia.org/?curid=159052192) by Staff Sgt. Alexander Henninger, public domain.
+- [LegExtensionMachineExercise.JPG](https://commons.wikimedia.org/?curid=42921) by GeorgeStepanek. The original and resized image are licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [LyingLegCurlMachineExercise.JPG](https://commons.wikimedia.org/?curid=42923) by GeorgeStepanek, including the resized version under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [Kadir Gırdoğlu](https://commons.wikimedia.org/?curid=53279973) by Siyahgiyen, including the resized version under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [David Jobson & Ziggy Chima; machine hack squat](https://commons.wikimedia.org/?curid=92280384) by brett jordan, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+
 ## Structure
 
 - `src/App.tsx` sets up app-wide providers and the initial screen.
