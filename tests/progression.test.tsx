@@ -11,6 +11,11 @@ jest.mock('lucide-react-native', () => ({
   CircleCheck: () => null,
   ChevronRight: () => null,
   ArrowLeft: () => null,
+  CalendarDays: () => null,
+  CalendarRange: () => null,
+  Dumbbell: () => null,
+  Flag: () => null,
+  Repeat: () => null,
 }));
 jest.mock('expo-sqlite', () => ({
   useSQLiteContext: () => ({
@@ -30,6 +35,8 @@ test('future days and weeks cannot open; destructive controls are behind Setting
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   await render(<ProgramScreen />);
   expect(screen.getByText('Up next')).toBeOnTheScreen();
+  for (const label of ['10 weeks', '3 days / week', '30 workouts', 'Cycle 1', '0 completed'])
+    expect(screen.getByText(label)).toBeOnTheScreen();
   const locked = screen.getByRole('button', { name: /Lower A/ });
   expect(locked).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Week 2' })).toBeDisabled();
