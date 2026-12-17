@@ -2,13 +2,31 @@
   "expo": {
     "name": "Train Smart",
     "slug": "train-smart",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "platforms": ["android"],
-    "plugins": ["expo-notifications"],
+    "icon": "./assets/icon/icon.png",
+    "plugins": [
+      ["expo-notifications", { "icon": "./assets/icon/notification.png", "color": "#285FC6" }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon/splash.png",
+          "imageWidth": 240,
+          "backgroundColor": "#0D0D0D"
+        }
+      ],
+      "./plugins/withReleaseSigning"
+    ],
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.semiao91.trainsmart",
-      "allowBackup": false
+      "versionCode": 2,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon/adaptive.png",
+        "monochromeImage": "./assets/icon/adaptive.png",
+        "backgroundColor": "#285FC6"
+      }
     }
   }
 }

@@ -14,18 +14,11 @@ import { changeRest, readRest } from '@/modules/workout/services/rest';
 import { useRestAlerts } from '@/modules/workout/services/restAlerts';
 import { WorkoutDetails } from './WorkoutDetails';
 import { Screen } from '@/components/layout/Screen';
-import { Card } from '@/components/ui/Card';
 import { typography, colors } from '@/theme';
+import { ProgramSummary } from '../components/ProgramSummary';
 import { WeekSelector } from '../components/WeekSelector';
 import { WorkoutCard } from '../components/WorkoutCard';
-import {
-  daysPerWeek,
-  schedule,
-  sessionsPerCycle,
-  weeksPerCycle,
-  sessionAt,
-  type Session,
-} from '../services/schedule';
+import { schedule, sessionAt, type Session } from '../services/schedule';
 
 export function ProgramScreen() {
   const db = useSQLiteContext();
@@ -113,15 +106,11 @@ export function ProgramScreen() {
           <Settings color={colors.accent} size={26} />
         </Pressable>
       </View>
-      <Card>
-        <Text style={typography.title}>Upper / Lower</Text>
-        <Text style={typography.detail}>
-          {weeksPerCycle} weeks / {daysPerWeek} days per week / {sessionsPerCycle} workouts
-        </Text>
-        <Text style={typography.detail}>
-          Cycle {cycle} / Week {current.week} /{' '}
-          {entries.filter((item) => item.finished !== null).length} completed
-        </Text>
+      <ProgramSummary
+        cycle={cycle}
+        week={current.week}
+        completed={entries.filter((item) => item.finished !== null).length}
+      >
         {active && (
           <ActionButton
             label={`Resume ${sessionAt(active.id).workout}`}
@@ -131,7 +120,7 @@ export function ProgramScreen() {
             }}
           />
         )}
-      </Card>
+      </ProgramSummary>
       <WeekSelector
         key={cycle}
         unlocked={unlocked}
