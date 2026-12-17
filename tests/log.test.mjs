@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { sessionAt } from '../src/modules/program/services/schedule.ts';
 import { workouts } from '../src/modules/program/data/workouts.ts';
 import { changeRest, readRest, remaining, nextSet } from '../src/modules/workout/services/rest.ts';
+import { database } from './database.mjs';
 import {
   initializeLog,
   clearWorkoutData,
@@ -18,29 +18,6 @@ import {
   formatDuration,
   sessionId,
 } from '../src/modules/workout/services/log.ts';
-
-async function database(t) {
-  const sqlite = new DatabaseSync(':memory:');
-  t.after(() => sqlite.close());
-  const db = {
-    withTransactionSync: (action) => {
-      sqlite.exec('BEGIN');
-      try {
-        action();
-        sqlite.exec('COMMIT');
-      } catch (error) {
-        sqlite.exec('ROLLBACK');
-        throw error;
-      }
-    },
-    execSync: (sql) => sqlite.exec(sql),
-    runSync: (sql, ...params) => sqlite.prepare(sql).run(...params),
-    getFirstSync: (sql, ...params) => sqlite.prepare(sql).get(...params),
-    getAllSync: (sql, ...params) => sqlite.prepare(sql).all(...params),
-  };
-  await initializeLog(db);
-  return db;
-}
 
 test('only new sets start rest; pause, adjust, resume and finish survive reload', async (t) => {
   const db = await database(t);

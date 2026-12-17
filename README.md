@@ -16,7 +16,14 @@ One workout can be active at a time. Cancel an empty workout or confirm
 **Finish Workout** after at least one set. Finishing locks the saved sets and
 records the end time. Partial workouts count toward the 30 completed slots.
 Each cycle uses new session IDs, preserving previous performance on this device.
-Uninstalling the app or clearing app data removes these logs.
+Uninstalling the app or clearing app data removes these logs, so export a backup first.
+
+Use **Settings > Export backup** to send a JSON file to another app, such as Drive
+or Files. It holds every cycle, set, active workout and the default rest duration.
+**Restore backup** checks the whole file, then asks before replacing all data on this
+device. An invalid file or failed restore leaves current data unchanged. A running rest
+countdown is not restored. Photos and templates are not included. Backups are
+unencrypted; do not commit them.
 
 Saving a new set starts a two-minute rest countdown. Edits do not restart it.
 Use the gear icon to open **Settings > Default rest duration** and change it in
@@ -55,6 +62,8 @@ Photos from Wikimedia Commons, resized and saved as JPEGs:
 
 - `src/App.tsx` sets up app-wide providers and the initial screen.
 - `src/modules/workout` owns exercise logging, timing and SQLite persistence.
+- `src/modules/backup` owns backup validation, export and restore. Increase `version` in
+  `services/backup.ts` when the format changes, and keep reading older versions.
 - `src/modules/program` owns the workout schedule, week selector and workout cards.
   Keep scheduling logic in `services` independent of React so Node can test it directly.
 - `src/components` contains shared layout and UI elements. `src/theme` defines
@@ -98,3 +107,6 @@ Do not commit personal records, screenshots or signing keys.
    completed and only Lower A unlocks. Finish Lower A and then Upper B.
 5. Expect Week 2 selected with Lower B available. Review Week 1, then reopen
    the app and verify Week 2 is selected again.
+6. Export a backup, clear workout data, then restore the file. Verify progress, sets and
+   rest duration return and no rest countdown starts. Try a non-backup file and verify
+   it is rejected without changing data.
