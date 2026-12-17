@@ -4,8 +4,6 @@ An offline Android app for following a 10-week Upper / Lower program and logging
 Built with Expo, React Native, TypeScript and SQLite. No account, no server.
 
 <p>
-  <img src="docs/screenshots/program.jpg" width="240" alt="Program overview" />
-  <img src="docs/screenshots/workout.jpg" width="240" alt="Workout details" />
   <img src="docs/screenshots/settings.jpg" width="240" alt="Settings with backup" />
 </p>
 
